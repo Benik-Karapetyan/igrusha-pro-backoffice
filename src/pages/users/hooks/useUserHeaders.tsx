@@ -37,6 +37,12 @@ export const useUserHeaders = () => {
       maxWidth: "20%",
     },
     {
+      text: "phone",
+      value: "phone",
+      width: "20%",
+      maxWidth: "20%",
+    },
+    {
       text: "email",
       value: "email",
       width: "20%",

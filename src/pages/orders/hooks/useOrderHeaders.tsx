@@ -54,6 +54,11 @@ export const useOrderHeaders = () => {
         ),
     },
     {
+      text: "shipping fee",
+      value: (item) =>
+        typeof item.shippingFee === "number" ? formatCurrency(item.shippingFee) : <Icon name={mdiMinus} dense />,
+    },
+    {
       text: "total amount",
       value: (item) =>
         typeof item.totalAmount === "number" ? formatCurrency(item.totalAmount) : <Icon name={mdiMinus} dense />,
@@ -66,7 +71,11 @@ export const useOrderHeaders = () => {
             <div>{`${item.userId.firstName} ${item.userId.lastName}`}</div>
             {typeof item.userId.address === "object" && (
               <div>
-                {`${item.userId.address.street} ${item.userId.address.building}, ${item.userId.address.apartment ? `app ${item.userId.address.apartment}` : ""}`}
+                <div>
+                  {`${item.userId.address.street} ${item.userId.address.building}, ${item.userId.address.apartment ? `app ${item.userId.address.apartment}` : ""}`}
+                </div>
+
+                <div>{`${item.userId.phone}`}</div>
               </div>
             )}
           </div>
