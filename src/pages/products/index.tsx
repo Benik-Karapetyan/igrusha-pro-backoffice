@@ -41,19 +41,17 @@ export const ProductsPage = () => {
   const selectedUtilizedProduct = useStore((s) => s.selectedUtilizedProduct);
   const setSelectedUtilizedProduct = useStore((s) => s.setSelectedUtilizedProduct);
 
-  const handlePageChange = (nextPage: number) => {
+  const handlePageChange = (page: number) => {
     void navigate({
       to: "/products",
-      search: { page: nextPage, pageSize },
-      replace: true,
+      search: { page, pageSize },
     });
   };
 
-  const handlePerPageChange = (nextPageSize: string | number) => {
+  const handlePerPageChange = (pageSize: string | number) => {
     void navigate({
       to: "/products",
-      search: { page: 1, pageSize: +nextPageSize },
-      replace: true,
+      search: { page: 1, pageSize: +pageSize },
     });
   };
 

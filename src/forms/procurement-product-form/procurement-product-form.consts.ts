@@ -20,6 +20,10 @@ export const ProcurementProductFormSchema = z.object({
   paymentFee: z.number().positive("Payment fee must be greater than 0").or(z.literal("")),
   brand: z.string().optional(),
   seller: z.string().optional(),
+  totalChargedWeight: z.number().positive("Total charged weight must be greater than 0").or(z.literal("")),
+  pricePerKg: z.number().positive("Price per kg must be greater than 0").or(z.literal("")),
+  importTax: z.number().positive("Import tax must be greater than 0").or(z.literal("")),
+  amdRate: z.number().positive("AMD rate must be greater than 0").or(z.literal("")),
   isOrdered: z.boolean().optional(),
   trackingNumber: z.string().optional(),
 });
@@ -43,6 +47,10 @@ export const emptyProcurementProduct: ProcurementProductFormValues = {
   paymentFee: "",
   brand: "",
   seller: "",
+  totalChargedWeight: "",
+  pricePerKg: "",
+  importTax: "",
+  amdRate: "",
   isOrdered: false,
   trackingNumber: "",
 };

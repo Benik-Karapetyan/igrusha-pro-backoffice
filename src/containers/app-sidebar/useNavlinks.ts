@@ -4,9 +4,9 @@ import {
   mdiAccountBoxOutline,
   mdiArchiveOutline,
   mdiFileDocumentMinusOutline,
-  mdiImport,
   mdiPackageVariantClosed,
   mdiPackageVariantClosedMinus,
+  mdiPackageVariantClosedPlus,
   mdiShapeOutline,
   mdiTagOutline,
 } from "@mdi/js";
@@ -69,7 +69,7 @@ export const useNavlinks = () => {
         group: false,
         title: "Procurement Products",
         url: "/procurement-products",
-        icon: mdiImport,
+        icon: mdiPackageVariantClosedPlus,
       },
     ];
 

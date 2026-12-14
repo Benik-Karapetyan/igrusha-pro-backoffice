@@ -1,7 +1,8 @@
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AppHeader, TableContainer } from "@containers";
 import { api } from "@services";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { DataTable, Icon, TableFooter, TextField } from "@ui-kit";
 import { searchIcon } from "@utils";
 import debounce from "lodash/debounce";
@@ -9,12 +10,17 @@ import debounce from "lodash/debounce";
 import { useUserHeaders } from "./hooks/useUserHeaders";
 
 export const UsersPage = () => {
+  const navigate = useNavigate();
+  const { page, pageSize, searchTerm } = useSearch({ from: "/auth/users" });
   const { headers } = useUserHeaders();
-  const [params, setParams] = useState({
-    page: 1,
-    pageSize: 10,
-  });
-  const canFetch = useRef(true);
+  const params = useMemo(
+    () => ({
+      page,
+      pageSize,
+      searchTerm,
+    }),
+    [page, pageSize, searchTerm]
+  );
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
@@ -23,8 +29,10 @@ export const UsersPage = () => {
 
   const debouncedSearchTermChange = useRef(
     debounce((searchTerm: string) => {
-      setParams((prev) => ({ ...prev, searchTerm }));
-      canFetch.current = true;
+      navigate({
+        to: "/users",
+        search: { page, pageSize, searchTerm },
+      });
     }, 500)
   ).current;
 
@@ -34,13 +42,17 @@ export const UsersPage = () => {
   };
 
   const handlePageChange = (page: number) => {
-    setParams((prev) => ({ ...prev, page }));
-    canFetch.current = true;
+    void navigate({
+      to: "/users",
+      search: { page, pageSize },
+    });
   };
 
   const handlePerPageChange = (pageSize: string | number) => {
-    setParams((prev) => ({ ...prev, pageSize: +pageSize }));
-    canFetch.current = true;
+    void navigate({
+      to: "/users",
+      search: { page: 1, pageSize: +pageSize },
+    });
   };
 
   const getUsers = useCallback(async () => {
@@ -60,10 +72,7 @@ export const UsersPage = () => {
   }, [params]);
 
   useEffect(() => {
-    if (canFetch.current) {
-      canFetch.current = false;
-      void getUsers();
-    }
+    void getUsers();
   }, [getUsers]);
 
   return (

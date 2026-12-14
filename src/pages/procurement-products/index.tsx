@@ -41,6 +41,7 @@ export const ProcurementProductsPage = () => {
       cartonWeight?: number;
       cartonSize?: { length?: number; width?: number; height?: number };
       isOrdered?: boolean;
+      amdRate?: number;
     }[]
   >([]);
   const [totalPages, setTotalPages] = useState(0);
@@ -50,27 +51,53 @@ export const ProcurementProductsPage = () => {
     () => (showOnlyOrderedProducts ? items.filter((item) => !!item.isOrdered) : items),
     [items, showOnlyOrderedProducts]
   );
-  const { totalAmount, productsAmount, deliveryAmount, paymentFeeAmount } = useMemo(() => {
+  const {
+    totalAmount,
+    productsAmount,
+    deliveryAmount,
+    paymentFeeAmount,
+    totalAmountAmd,
+    productsAmountAmd,
+    deliveryAmountAmd,
+    paymentFeeAmountAmd,
+  } = useMemo(() => {
     return itemsForTotals.reduce(
       (acc, item) => {
         const price = typeof item.price === "number" ? item.price : 0;
         const quantity = typeof item.quantity === "number" ? item.quantity : 0;
         const deliveryInsideCost = typeof item.deliveryInsideCost === "number" ? item.deliveryInsideCost : 0;
         const paymentFee = typeof item.paymentFee === "number" ? item.paymentFee : 0;
+        const rate = typeof item.amdRate === "number" && item.amdRate > 0 ? item.amdRate : amdRate;
         const products = price * quantity;
+        const productsAmd = products * rate;
+        const deliveryAmd = deliveryInsideCost * rate;
+        const paymentFeeAmd = paymentFee * rate;
 
         return {
           productsAmount: acc.productsAmount + products,
           deliveryAmount: acc.deliveryAmount + deliveryInsideCost,
           paymentFeeAmount: acc.paymentFeeAmount + paymentFee,
           totalAmount: acc.totalAmount + products + deliveryInsideCost + paymentFee,
+          productsAmountAmd: acc.productsAmountAmd + productsAmd,
+          deliveryAmountAmd: acc.deliveryAmountAmd + deliveryAmd,
+          paymentFeeAmountAmd: acc.paymentFeeAmountAmd + paymentFeeAmd,
+          totalAmountAmd: acc.totalAmountAmd + productsAmd + deliveryAmd + paymentFeeAmd,
         };
       },
-      { productsAmount: 0, deliveryAmount: 0, paymentFeeAmount: 0, totalAmount: 0 }
+      {
+        productsAmount: 0,
+        deliveryAmount: 0,
+        paymentFeeAmount: 0,
+        totalAmount: 0,
+        productsAmountAmd: 0,
+        deliveryAmountAmd: 0,
+        paymentFeeAmountAmd: 0,
+        totalAmountAmd: 0,
+      }
     );
-  }, [itemsForTotals]);
+  }, [itemsForTotals, amdRate]);
   const amountBreakdown = `(${formatCurrency(productsAmount, "USD", "en-US")} / ${formatCurrency(deliveryAmount, "USD", "en-US")} / ${formatCurrency(paymentFeeAmount, "USD", "en-US")})`;
-  const amountBreakdownAmd = `(${formatCurrency(productsAmount * amdRate)} / ${formatCurrency(deliveryAmount * amdRate)} / ${formatCurrency(paymentFeeAmount * amdRate)})`;
+  const amountBreakdownAmd = `(${formatCurrency(productsAmountAmd)} / ${formatCurrency(deliveryAmountAmd)} / ${formatCurrency(paymentFeeAmountAmd)})`;
   const totalWeight = useMemo(
     () =>
       itemsForTotals.reduce((sum, item) => {
@@ -186,24 +213,30 @@ export const ProcurementProductsPage = () => {
       <div className="px-4">
         <div className="flex items-center justify-end gap-3 border bg-white px-6 py-4">
           <Typography variant="body-lg">Total Amount For Given Products:</Typography>
-          <Typography variant="body-lg" color="success">
-            {formatCurrency(totalAmount, "USD", "en-US")} {amountBreakdown}
-          </Typography>
+          <div>
+            <Typography variant="body-lg" color="success">
+              {formatCurrency(totalAmount, "USD", "en-US")}
+            </Typography>
+            <Typography color="success">{amountBreakdown}</Typography>
+          </div>
 
-          <div className="h-4 w-0.5 bg-black" />
+          <div className="h-10 w-0.5 bg-black" />
 
-          <Typography variant="body-lg" color="success">
-            {formatCurrency(totalAmount * amdRate, "AMD", "hy-AM")} {amountBreakdownAmd}
-          </Typography>
+          <div>
+            <Typography variant="body-lg" color="success">
+              {formatCurrency(totalAmountAmd, "AMD", "hy-AM")}
+            </Typography>
+            <Typography color="success">{amountBreakdownAmd}</Typography>
+          </div>
 
-          <div className="h-4 w-0.5 bg-black" />
+          <div className="h-10 w-0.5 bg-black" />
 
           <Typography variant="body-lg">Total Weight:</Typography>
           <Typography variant="body-lg" color="success">
             {totalWeight.toFixed(2)} kg
           </Typography>
 
-          <div className="h-4 w-0.5 bg-black" />
+          <div className="h-10 w-0.5 bg-black" />
 
           <Typography variant="body-lg">Total Volumetric Weight:</Typography>
           <Typography variant="body-lg" color="success">

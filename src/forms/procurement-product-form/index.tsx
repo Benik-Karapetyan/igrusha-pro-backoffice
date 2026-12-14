@@ -91,9 +91,23 @@ export const ProcurementProductForm: FC<ProcurementProductFormProps> = ({ onSucc
       }
 
       await api.post("/procurement-products", {
-        ...omit(requestData, "paymentFee", "trackingNumber"),
+        ...omit(
+          requestData,
+          "paymentFee",
+          "amdRate",
+          "pricePerKg",
+          "totalChargedWeight",
+          "importTax",
+          "trackingNumber"
+        ),
         image,
         ...(typeof requestData.paymentFee === "number" ? { paymentFee: requestData.paymentFee } : {}),
+        ...(typeof requestData.amdRate === "number" ? { amdRate: requestData.amdRate } : {}),
+        ...(typeof requestData.pricePerKg === "number" ? { pricePerKg: requestData.pricePerKg } : {}),
+        ...(typeof requestData.totalChargedWeight === "number"
+          ? { totalChargedWeight: requestData.totalChargedWeight }
+          : {}),
+        ...(typeof requestData.importTax === "number" ? { importTax: requestData.importTax } : {}),
         ...(typeof requestData.trackingNumber === "string" ? { trackingNumber: requestData.trackingNumber } : {}),
       });
 
@@ -127,10 +141,26 @@ export const ProcurementProductForm: FC<ProcurementProductFormProps> = ({ onSucc
       }
 
       await api.put(`/procurement-products/${defaultValues?._id}`, {
-        ...omit(requestData, "_id", "paymentFee", "trackingNumber"),
+        ...omit(
+          requestData,
+          "_id",
+          "paymentFee",
+          "amdRate",
+          "pricePerKg",
+          "totalChargedWeight",
+          "importTax",
+          "trackingNumber"
+        ),
         image,
-        ...(typeof requestData.paymentFee === "number" ? { paymentFee: requestData.paymentFee } : {}),
-        ...(typeof requestData.trackingNumber === "string" ? { trackingNumber: requestData.trackingNumber } : {}),
+        ...{ paymentFee: typeof requestData.paymentFee === "number" ? requestData.paymentFee : null },
+        ...{ amdRate: typeof requestData.amdRate === "number" ? requestData.amdRate : null },
+        ...{ pricePerKg: typeof requestData.pricePerKg === "number" ? requestData.pricePerKg : null },
+        ...{
+          totalChargedWeight:
+            typeof requestData.totalChargedWeight === "number" ? requestData.totalChargedWeight : null,
+        },
+        ...{ importTax: typeof requestData.importTax === "number" ? requestData.importTax : null },
+        ...{ trackingNumber: typeof requestData.trackingNumber === "string" ? requestData.trackingNumber : null },
       });
 
       setProcurementProduct(null);
@@ -198,19 +228,38 @@ export const ProcurementProductForm: FC<ProcurementProductFormProps> = ({ onSucc
           )}
         </Field>
 
-        <div>
-          <Field name="url">
-            {({ name, state: { value, meta }, handleChange }) => (
-              <TextField
-                label="URL"
-                placeholder="Enter URL"
-                name={name}
-                value={value}
-                errorMessage={meta.errors[0] || ""}
-                onChange={(e) => handleChange(e.target.value)}
-              />
-            )}
-          </Field>
+        <div className="flex gap-4">
+          <div className="w-[calc(100%_/_3_*_2_-_0.4rem)]">
+            <Field name="url">
+              {({ name, state: { value, meta }, handleChange }) => (
+                <TextField
+                  label="URL"
+                  placeholder="Enter URL"
+                  name={name}
+                  value={value}
+                  errorMessage={meta.errors[0] || ""}
+                  onChange={(e) => handleChange(e.target.value)}
+                />
+              )}
+            </Field>
+          </div>
+
+          <div className="w-[calc(100%_/_3_-_0.6rem)]">
+            <Field name="amdRate">
+              {({ name, state: { value, meta }, handleChange }) => (
+                <TextField
+                  label="AMD Rate"
+                  placeholder="Enter AMD rate"
+                  type="number"
+                  step="any"
+                  name={name}
+                  value={value}
+                  errorMessage={meta.errors[0] || ""}
+                  onChange={({ target: { value } }) => handleChange(value ? +value : "")}
+                />
+              )}
+            </Field>
+          </div>
         </div>
 
         <div className="flex gap-4">
@@ -428,6 +477,59 @@ export const ProcurementProductForm: FC<ProcurementProductFormProps> = ({ onSucc
                   value={value}
                   errorMessage={meta.errors[0] || ""}
                   onChange={(e) => handleChange(e.target.value)}
+                />
+              )}
+            </Field>
+          </div>
+
+          <div className="w-[calc(100%_/_3_-_0.68rem)]">
+            <Field name="totalChargedWeight">
+              {({ name, state: { value, meta }, handleChange }) => (
+                <TextField
+                  label="Total Charged Weight"
+                  placeholder="Enter total charged weight"
+                  type="number"
+                  step="any"
+                  name={name}
+                  value={value}
+                  errorMessage={meta.errors[0] || ""}
+                  onChange={({ target: { value } }) => handleChange(value ? +value : "")}
+                />
+              )}
+            </Field>
+          </div>
+
+          <div className="w-[calc(100%_/_3_-_0.68rem)]">
+            <Field name="pricePerKg">
+              {({ name, state: { value, meta }, handleChange }) => (
+                <TextField
+                  label="Price Per Kg"
+                  placeholder="Enter price per kg"
+                  type="number"
+                  step="any"
+                  name={name}
+                  value={value}
+                  errorMessage={meta.errors[0] || ""}
+                  onChange={({ target: { value } }) => handleChange(value ? +value : "")}
+                />
+              )}
+            </Field>
+          </div>
+        </div>
+
+        <div className="flex gap-4">
+          <div className="w-[calc(100%_/_3_-_0.68rem)]">
+            <Field name="importTax">
+              {({ name, state: { value, meta }, handleChange }) => (
+                <TextField
+                  label="Import Tax"
+                  placeholder="Enter import tax"
+                  type="number"
+                  step="any"
+                  name={name}
+                  value={value}
+                  errorMessage={meta.errors[0] || ""}
+                  onChange={({ target: { value } }) => handleChange(value ? +value : "")}
                 />
               )}
             </Field>
