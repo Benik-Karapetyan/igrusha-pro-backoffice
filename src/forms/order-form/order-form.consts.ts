@@ -19,6 +19,8 @@ export const OrderFormSchema = z.object({
     )
     .min(1, "At least 1 product is required"),
   createdAt: z.string(),
+  status: z.enum(["onTheWay", "delivered"]),
+  deliveredAt: z.string(),
 });
 
 export type OrderFormValues = z.infer<typeof OrderFormSchema>;
@@ -29,11 +31,18 @@ export const emptyOrder: OrderFormValues = {
   shippingFee: "",
   items: [],
   createdAt: "",
+  status: ENUM_ORDER_STATUS.Delivered,
+  deliveredAt: "",
 };
 
 export const paymentMethods = [
   { name: "Card", id: ENUM_ORDER_PAYMENT_METHOD.Card },
   { name: "Cash", id: ENUM_ORDER_PAYMENT_METHOD.Cash },
+];
+
+export const orderCreateStatuses = [
+  { name: "On the way", id: ENUM_ORDER_STATUS.OnTheWay },
+  { name: "Delivered", id: ENUM_ORDER_STATUS.Delivered },
 ];
 
 export const orderStatuses = [

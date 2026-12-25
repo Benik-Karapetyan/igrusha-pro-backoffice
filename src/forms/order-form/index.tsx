@@ -4,7 +4,7 @@ import { useToast } from "@hooks";
 import { api } from "@services";
 import { useStore } from "@store";
 import { useForm } from "@tanstack/react-form";
-import { ENUM_ORDER_PAYMENT_METHOD } from "@types";
+import { ENUM_ORDER_PAYMENT_METHOD, ENUM_ORDER_STATUS } from "@types";
 import {
   Button,
   Calendar,
@@ -21,7 +21,7 @@ import isEqual from "lodash/isEqual";
 import omit from "lodash/omit";
 
 import { ProductFormValues } from "../product-form/product-form.consts";
-import { OrderFormSchema, OrderFormValues, paymentMethods } from "./order-form.consts";
+import { orderCreateStatuses, OrderFormSchema, OrderFormValues, paymentMethods } from "./order-form.consts";
 import { OrderProducts } from "./order-products";
 
 interface OrderFormProps {
@@ -73,7 +73,8 @@ export const OrderForm: FC<OrderFormProps> = ({ onSuccess }) => {
         ...omit(
           requestData,
           requestData.orderInstructions ? "" : "orderInstructions",
-          requestData.createdAt ? "" : "createdAt"
+          requestData.createdAt ? "" : "createdAt",
+          requestData.deliveredAt ? "" : "deliveredAt"
         ),
         items: requestData.items.map((item) => ({
           productId: item.productId,
@@ -102,6 +103,8 @@ export const OrderForm: FC<OrderFormProps> = ({ onSuccess }) => {
         ...omit(
           requestData,
           "_id",
+          "status",
+          "deliveredAt",
           requestData.orderInstructions ? "" : "orderInstructions",
           requestData.createdAt ? "" : "createdAt"
         ),
@@ -152,19 +155,43 @@ export const OrderForm: FC<OrderFormProps> = ({ onSuccess }) => {
       </DrawerHeader>
 
       <div className="flex h-[calc(100vh_-_8rem)] flex-col gap-4 overflow-auto p-4">
-        <Field name="paymentMethod">
-          {({ name, state: { value, meta }, handleChange }) => (
-            <Select
-              label="Payment Method"
-              placeholder="Select payment method"
-              name={name}
-              value={value}
-              items={paymentMethods}
-              errorMessage={meta.errors[0] || ""}
-              onValueChange={(value) => handleChange(value as ENUM_ORDER_PAYMENT_METHOD)}
-            />
+        <div className="flex gap-4">
+          {dialogMode === "create" && (
+            <div className="flex-1">
+              <Field name="status">
+                {({ name, state: { value, meta }, handleChange }) => (
+                  <Select
+                    label="Status"
+                    placeholder="Select status"
+                    name={name}
+                    value={value}
+                    items={orderCreateStatuses}
+                    errorMessage={meta.errors[0] || ""}
+                    onValueChange={(value) =>
+                      handleChange(value as ENUM_ORDER_STATUS.OnTheWay | ENUM_ORDER_STATUS.Delivered)
+                    }
+                  />
+                )}
+              </Field>
+            </div>
           )}
-        </Field>
+
+          <div className="flex-1">
+            <Field name="paymentMethod">
+              {({ name, state: { value, meta }, handleChange }) => (
+                <Select
+                  label="Payment Method"
+                  placeholder="Select payment method"
+                  name={name}
+                  value={value}
+                  items={paymentMethods}
+                  errorMessage={meta.errors[0] || ""}
+                  onValueChange={(value) => handleChange(value as ENUM_ORDER_PAYMENT_METHOD)}
+                />
+              )}
+            </Field>
+          </div>
+        </div>
 
         <Field name="orderInstructions">
           {({ name, state: { value, meta }, handleChange }) => (
@@ -259,16 +286,21 @@ export const OrderForm: FC<OrderFormProps> = ({ onSuccess }) => {
           )}
         </Field>
 
-        <Field name="createdAt">
-          {({ state: { value }, handleChange }) => (
-            <Calendar
-              label="Created At"
-              className="mx-auto"
-              value={value}
-              onChange={(value) => handleChange(value as string)}
-            />
+        <div className="flex justify-center gap-4">
+          <Field name="createdAt">
+            {({ state: { value }, handleChange }) => (
+              <Calendar label="Created At" value={value} onChange={(value) => handleChange(value as string)} />
+            )}
+          </Field>
+
+          {dialogMode === "create" && (
+            <Field name="deliveredAt">
+              {({ state: { value }, handleChange }) => (
+                <Calendar label="Delivered At" value={value} onChange={(value) => handleChange(value as string)} />
+              )}
+            </Field>
           )}
-        </Field>
+        </div>
       </div>
 
       <DrawerFooter>

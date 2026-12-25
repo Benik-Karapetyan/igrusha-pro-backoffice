@@ -8,11 +8,16 @@ import { format } from "date-fns";
 
 export const useOrderHeaders = () => {
   const setSelectedCompleteOrderId = useStore((s) => s.setSelectedCompleteOrderId);
+  const setSelectedCancelOrderId = useStore((s) => s.setSelectedCancelOrderId);
   const setSelectedConfirmReturnOrderId = useStore((s) => s.setSelectedConfirmReturnOrderId);
   const setSelectedOrderId = useStore((s) => s.setSelectedOrderId);
 
   const handleCompleteOrder = (item: TableItem) => {
     setSelectedCompleteOrderId(item._id as string);
+  };
+
+  const handleCancelOrder = (item: TableItem) => {
+    setSelectedCancelOrderId(item._id as string);
   };
 
   const handleReturnOrder = (item: TableItem) => {
@@ -111,7 +116,7 @@ export const useOrderHeaders = () => {
                 <Icon name={mdiCheck} color="icon-success" />
               </Button>
 
-              <Button variant="ghost" size="iconSmall" onClick={() => console.log("Barev")}>
+              <Button variant="ghost" size="iconSmall" onClick={() => handleCancelOrder(item)}>
                 <Icon name={mdiCancel} color="icon-error" dense />
               </Button>
             </>

@@ -115,6 +115,8 @@ interface IStoreState {
   setSelectedExpenseId: (value: string | null) => void;
   selectedCompleteOrderId: string | null;
   setSelectedCompleteOrderId: (value: string | null) => void;
+  selectedCancelOrderId: string | null;
+  setSelectedCancelOrderId: (value: string | null) => void;
   selectedConfirmReturnOrderId: string | null;
   setSelectedConfirmReturnOrderId: (value: string | null) => void;
   procurementProduct: ProcurementProductFormValues | null;
@@ -184,6 +186,8 @@ export const useStore = create<IStoreState>((set) => ({
   setSelectedExpenseId: (selectedExpenseId) => set({ selectedExpenseId }),
   selectedCompleteOrderId: null,
   setSelectedCompleteOrderId: (selectedCompleteOrderId) => set({ selectedCompleteOrderId }),
+  selectedCancelOrderId: null,
+  setSelectedCancelOrderId: (selectedCancelOrderId) => set({ selectedCancelOrderId }),
   selectedConfirmReturnOrderId: null,
   setSelectedConfirmReturnOrderId: (selectedConfirmReturnOrderId) => set({ selectedConfirmReturnOrderId }),
   procurementProduct: null,

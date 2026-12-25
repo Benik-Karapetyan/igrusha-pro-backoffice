@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@components";
-import { AppDrawer, AppHeader, DeleteOrderDialog, RangePickerDialog, TableContainer } from "@containers";
+import {
+  AppDrawer,
+  AppHeader,
+  CancelOrderDialog,
+  DeleteOrderDialog,
+  RangePickerDialog,
+  TableContainer,
+} from "@containers";
 import { emptyOrder, OrderForm, orderStatuses } from "@forms";
 import { useToast } from "@hooks";
 import { api } from "@services";
@@ -245,6 +252,7 @@ export const OrdersPage = () => {
         onConfirm={selectedCompleteOrderId ? completeOrder : confirmReturn}
       />
 
+      <CancelOrderDialog onSuccess={getOrders} />
       <DeleteOrderDialog onSuccess={getOrders} />
     </div>
   );
